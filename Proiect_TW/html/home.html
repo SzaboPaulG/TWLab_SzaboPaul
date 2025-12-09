@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Grade Management System</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ZipGrade+
+      </div>
+      <nav class="sidebar-nav">
+        <a href="./home.html" class="active"><span class="sidebar-nav-icon">🏠</span> Home</a>
+        <a href="./dashboard.html"><span class="sidebar-nav-icon">📋</span> Dashboard</a>
+        <a href="./create-quiz.html"><span class="sidebar-nav-icon">➕</span> Create quiz</a>
+        <a href="./upload-results.html"><span class="sidebar-nav-icon">✅</span> Upload results</a>
+        <a href="./results.html"><span class="sidebar-nav-icon">📊</span> Results</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <div>
+          <h1>Quiz Grade Management System</h1>
+        </div>
+      </header>
+
+      <main>
+        <h2 class="page-title">Welcome</h2>
+
+        <section class="card-grid">
+          <section class="card">
+            <h3 class="card-title">Create a new quiz</h3>
+            <p>Define the quiz name, number of questions and the answer.</p>
+            <div class="actions">
+              <a href="./create-quiz.html">
+                <button class="primary">Create quiz</button>
+              </a>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title">Grade students</h3>
+            <p>Select a quiz, select the student and their answers.</p>
+            <div class="actions">
+              <a href="./upload-results.html">
+                <button class="primary">Grade</button>
+              </a>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3 class="card-title">Results</h3>
+            <p>Class performance: score, average and best result.</p>
+            <div class="actions">
+              <a href="./results.html">
+                <button class="primary">Open results</button>
+              </a>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

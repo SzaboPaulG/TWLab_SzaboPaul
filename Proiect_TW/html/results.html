@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Results</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ZipGrade+
+      </div>
+      <nav class="sidebar-nav">
+        <a href="./home.html"><span class="sidebar-nav-icon">🏠</span> Home</a>
+        <a href="./dashboard.html"><span class="sidebar-nav-icon">📋</span> Dashboard</a>
+        <a href="./create-quiz.html"><span class="sidebar-nav-icon">➕</span> Create quiz</a>
+        <a href="./upload-results.html"><span class="sidebar-nav-icon">✅</span> Upload results</a>
+        <a href="./results.html" class="active"><span class="sidebar-nav-icon">📊</span> Results</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <div>
+          <h1>Results</h1>
+        </div>
+      </header>
+
+      <main>
+        <h2 class="page-title">Select quiz</h2>
+
+        <section class="card">
+          <div class="form-group">
+            <label for="quizResultsSelect">Quiz</label>
+            <select id="quizResultsSelect">
+              <option value="">Select a quiz</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card" id="resultsCard" style="display: none;">
+          <h3 class="card-title">Student scores</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+              <tr>
+                <th>Student</th>
+                <th>Score</th>
+                <th>Percentage</th>
+              </tr>
+              </thead>
+              <tbody id="resultsTableBody">
+              </tbody>
+            </table>
+          </div>
+          <div class="message" id="statsLine"></div>
+
+          <div class="chart-container">
+            <canvas id="resultsChart"></canvas>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/resultsPage.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Results</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ZipGrade+
+      </div>
+      <nav class="sidebar-nav">
+        <a href="./home.html"><span class="sidebar-nav-icon">🏠</span> Home</a>
+        <a href="./dashboard.html"><span class="sidebar-nav-icon">📋</span> Dashboard</a>
+        <a href="./create-quiz.html"><span class="sidebar-nav-icon">➕</span> Create quiz</a>
+        <a href="./upload-results.html" class="active"><span class="sidebar-nav-icon">✅</span> Upload results</a>
+        <a href="./results.html"><span class="sidebar-nav-icon">📊</span> Results</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <div>
+          <h1>Upload results</h1>
+        </div>
+      </header>
+
+      <main>
+        <h2 class="page-title">Select quiz</h2>
+
+        <section class="card">
+          <div class="form-group">
+            <label for="quizSelect">Quiz</label>
+            <select id="quizSelect">
+              <option value="">Select a quiz</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card" id="studentFormCard" style="display: none;">
+          <h3 class="card-title">Student answers</h3>
+
+          <div class="form-group">
+            <label for="studentName">Student name</label>
+            <input type="text" id="studentName">
+          </div>
+
+          <div id="studentAnswersContainer"></div>
+
+          <section class="card card-compact" style="margin-top: 1rem;">
+            <div class="actions">
+              <button class="primary" id="saveResultButton">Save result</button>
+            </div>
+            <div class="message" id="resultMessage"></div>
+          </section>
+        </section>
+
+        <section class="card" id="existingResultsCard" style="display: none;">
+          <h3 class="card-title">Existing results for this quiz</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+              <tr>
+                <th>Student</th>
+                <th>Score</th>
+                <th>Percentage</th>
+              </tr>
+              </thead>
+              <tbody id="existingResultsBody">
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/uploadResults.js"></script>
+</body>
+</html>

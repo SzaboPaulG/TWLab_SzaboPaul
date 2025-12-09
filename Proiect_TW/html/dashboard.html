@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ZipGrade+
+      </div>
+      <nav class="sidebar-nav">
+        <a href="./home.html"><span class="sidebar-nav-icon">🏠</span> Home</a>
+        <a href="./dashboard.html" class="active"><span class="sidebar-nav-icon">📋</span> Dashboard</a>
+        <a href="./create-quiz.html"><span class="sidebar-nav-icon">➕</span> Create quiz</a>
+        <a href="./upload-results.html"><span class="sidebar-nav-icon">✅</span> Upload results</a>
+        <a href="./results.html"><span class="sidebar-nav-icon">📊</span> Results</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <div>
+          <h1>Dashboard</h1>
+        </div>
+      </header>
+
+      <main>
+
+        <section class="card" style="margin-top: 1.5rem;">
+          <h3 class="card-title">Existing quizzes</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+              <tr>
+                <th>Name</th>
+                <th>Questions</th>
+                <th>Actions</th>
+              </tr>
+              </thead>
+              <tbody id="quizTableBody">
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
