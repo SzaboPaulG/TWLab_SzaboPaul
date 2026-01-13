@@ -1,35 +1,54 @@
-const studentAnswerOptions = ["A", "B", "C", "D"];
+const opts = ["A", "B", "C", "D"];
 
-function populateQuizSelect() {
-  const select = document.getElementById("quizSelect");
-  const quizzes = loadQuizzes();
-
-  select.innerHTML = "";
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Select a quiz";
-  select.appendChild(placeholder);
-
-  quizzes.forEach(function (quiz) {
-    const option = document.createElement("option");
-    option.value = quiz.id;
-    option.textContent = quiz.name + " (" + quiz.questionCount + " questions)";
-    select.appendChild(option);
-  });
-
-  if (typeof getQueryParam === "function") {
-    const preselectId = getQueryParam("quizId");
-    if (preselectId) {
-      select.value = preselectId;
-    }
-  }
+function qp(name) {
+  const p = new URLSearchParams(window.location.search);
+  return p.get(name);
 }
 
-function renderStudentAnswerInputs(quiz) {
+async function populateQuizSelect() {
+  const select = document.getElementById("quizSelect");
+  select.innerHTML = "";
+  const ph = document.createElement("option");
+  ph.value = "";
+  ph.textContent = "Select a quiz";
+  select.appendChild(ph);
+
+  const data = await apiGet("/api/teacher/quizzes");
+  const quizzes = data.quizzes || [];
+  quizzes.forEach(function (q) {
+    const o = document.createElement("option");
+    o.value = q.id;
+    o.textContent = q.title + " (" + q.questionCount + " questions)";
+    select.appendChild(o);
+  });
+
+  const pre = qp("quizId");
+  if (pre) select.value = pre;
+}
+
+async function populateStudentSelect() {
+  const select = document.getElementById("studentSelect");
+  select.innerHTML = "";
+  const ph = document.createElement("option");
+  ph.value = "";
+  ph.textContent = "Select a student";
+  select.appendChild(ph);
+
+  const data = await apiGet("/api/teacher/students");
+  const students = data.students || [];
+  students.forEach(function (s) {
+    const o = document.createElement("option");
+    o.value = s.id;
+    o.textContent = s.name + " (" + s.email + ")";
+    select.appendChild(o);
+  });
+}
+
+function renderBubbles(count) {
   const container = document.getElementById("studentAnswersContainer");
   container.innerHTML = "";
 
-  for (let i = 0; i < quiz.questionCount; i++) {
+  for (let i = 0; i < count; i++) {
     const row = document.createElement("div");
     row.className = "bubble-row";
 
@@ -40,22 +59,19 @@ function renderStudentAnswerInputs(quiz) {
 
     const group = document.createElement("div");
     group.className = "bubble-group";
-    group.dataset.index = String(i);
 
-    studentAnswerOptions.forEach(function (opt, idx) {
+    opts.forEach(function (o, idx) {
       const input = document.createElement("input");
       input.type = "radio";
       input.name = "ans-" + i;
-      input.id = "ans-" + i + "-" + opt;
-      input.value = opt;
-      if (idx === 0) {
-        input.checked = true;
-      }
+      input.id = "ans-" + i + "-" + o;
+      input.value = o;
+      if (idx === 0) input.checked = true;
 
       const bubble = document.createElement("label");
       bubble.className = "bubble-option";
       bubble.htmlFor = input.id;
-      bubble.textContent = opt;
+      bubble.textContent = o;
 
       group.appendChild(input);
       group.appendChild(bubble);
@@ -66,178 +82,136 @@ function renderStudentAnswerInputs(quiz) {
   }
 }
 
-function renderExistingResults(quizId) {
+function collectAnswers(count) {
+  const answers = [];
+  for (let i = 0; i < count; i++) {
+    const checked = document.querySelector('input[name="ans-' + i + '"]:checked');
+    answers.push(checked ? checked.value : "A");
+  }
+  return answers;
+}
+
+async function renderExistingResults(quizId) {
   const card = document.getElementById("existingResultsCard");
   const tbody = document.getElementById("existingResultsBody");
+  tbody.innerHTML = "";
 
   if (!quizId) {
     card.style.display = "none";
-    tbody.innerHTML = "";
     return;
   }
 
-  const quizzes = loadQuizzes();
-  const quiz = quizzes.find(function (q) {
-    return q.id === quizId;
-  });
+  try {
+    const data = await apiGet("/api/teacher/quizzes/" + quizId + "/results");
+    const quiz = data.quiz;
+    const attempts = data.attempts || [];
 
-  if (!quiz) {
-    card.style.display = "none";
-    tbody.innerHTML = "";
-    return;
-  }
+    card.style.display = "block";
 
-  const results = loadResults().filter(function (r) {
-    return r.quizId === quizId;
-  });
+    if (attempts.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 3;
+      td.textContent = "No results for this quiz yet.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
 
-  tbody.innerHTML = "";
+    attempts.forEach(function (a) {
+      const tr = document.createElement("tr");
 
-  if (results.length === 0) {
+      const t1 = document.createElement("td");
+      t1.textContent = a.student.name;
+      tr.appendChild(t1);
+
+      const t2 = document.createElement("td");
+      t2.textContent = a.score + " / " + quiz.questionCount;
+      tr.appendChild(t2);
+
+      const t3 = document.createElement("td");
+      t3.textContent = a.percentage + " %";
+      tr.appendChild(t3);
+
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 3;
-    td.textContent = "No results for this quiz yet.";
+    td.textContent = "Failed to load results.";
     tr.appendChild(td);
     tbody.appendChild(tr);
     card.style.display = "block";
-    return;
   }
-
-  results.forEach(function (result) {
-    const tr = document.createElement("tr");
-
-    const nameTd = document.createElement("td");
-    nameTd.textContent = result.studentName;
-    tr.appendChild(nameTd);
-
-    const scoreTd = document.createElement("td");
-    scoreTd.textContent = result.score + " / " + quiz.questionCount;
-    tr.appendChild(scoreTd);
-
-    const percTd = document.createElement("td");
-    percTd.textContent = result.percentage + " %";
-    tr.appendChild(percTd);
-
-    tbody.appendChild(tr);
-  });
-
-  card.style.display = "block";
 }
 
-function handleQuizChange() {
+async function handleQuizChange() {
   const select = document.getElementById("quizSelect");
   const card = document.getElementById("studentFormCard");
-  const selectedId = select.value;
-  const quizzes = loadQuizzes();
-  const quiz = quizzes.find(function (q) {
-    return q.id === selectedId;
-  });
-
-  if (!quiz) {
-    card.style.display = "none";
-    renderExistingResults(null);
-    return;
-  }
-
-  renderStudentAnswerInputs(quiz);
-  card.style.display = "block";
-
-  const message = document.getElementById("resultMessage");
-  message.textContent = "";
-  message.className = "message";
-
-  renderExistingResults(quiz.id);
-}
-
-function handleSaveResult() {
-  const quizSelect = document.getElementById("quizSelect");
-  const studentNameInput = document.getElementById("studentName");
-  const answersContainer = document.getElementById("studentAnswersContainer");
-  const message = document.getElementById("resultMessage");
-
-  const quizId = quizSelect.value;
-  const studentName = studentNameInput.value.trim();
+  const quizId = select.value;
 
   if (!quizId) {
-    message.textContent = "Select a quiz first.";
-    message.className = "message error";
+    card.style.display = "none";
+    await renderExistingResults(null);
     return;
   }
 
-  if (!studentName) {
-    message.textContent = "Student name is required.";
-    message.className = "message error";
-    return;
+  try {
+    const data = await apiGet("/api/teacher/quizzes/" + quizId + "/results");
+    renderBubbles(data.quiz.questionCount);
+    card.style.display = "block";
+    await renderExistingResults(quizId);
+  } catch (e) {
+    card.style.display = "none";
+    await renderExistingResults(null);
   }
-
-  const quizzes = loadQuizzes();
-  const quiz = quizzes.find(function (q) {
-    return q.id === quizId;
-  });
-
-  if (!quiz) {
-    message.textContent = "Quiz not found.";
-    message.className = "message error";
-    return;
-  }
-
-  const groups = answersContainer.querySelectorAll(".bubble-group");
-  if (groups.length !== quiz.questionCount) {
-    message.textContent = "Answers are not complete.";
-    message.className = "message error";
-    return;
-  }
-
-  const answers = [];
-  for (let i = 0; i < groups.length; i++) {
-    const group = groups[i];
-    const checked = group.querySelector('input[type="radio"]:checked');
-    if (!checked || !studentAnswerOptions.includes(checked.value)) {
-      message.textContent = "Invalid answer detected.";
-      message.className = "message error";
-      return;
-    }
-    answers.push(checked.value);
-  }
-
-  let score = 0;
-  for (let i = 0; i < quiz.questionCount; i++) {
-    if (answers[i] === quiz.answerKey[i]) {
-      score++;
-    }
-  }
-
-  const percentage = quiz.questionCount > 0 ? Math.round((score / quiz.questionCount) * 100) : 0;
-
-  const result = {
-    id: generateId("res"),
-    quizId: quizId,
-    studentName: studentName,
-    answers: answers,
-    score: score,
-    percentage: percentage
-  };
-
-  addResult(result);
-
-  message.textContent = "Result saved. Score: " + score + " / " + quiz.questionCount + " (" + percentage + "%)";
-  message.className = "message ok";
-  studentNameInput.value = "";
-
-  renderExistingResults(quizId);
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  populateQuizSelect();
+async function handleSave() {
+  const quizId = document.getElementById("quizSelect").value;
+  const studentId = Number(document.getElementById("studentSelect").value);
+  const msg = document.getElementById("resultMessage");
+
+  msg.textContent = "";
+  msg.className = "message";
+
+  if (!quizId) {
+    msg.textContent = "Select a quiz first.";
+    msg.className = "message error";
+    return;
+  }
+
+  if (!studentId) {
+    msg.textContent = "Select a student.";
+    msg.className = "message error";
+    return;
+  }
+
+  try {
+    const data = await apiGet("/api/teacher/quizzes/" + quizId + "/results");
+    const count = data.quiz.questionCount;
+    const answers = collectAnswers(count);
+
+    await apiPost("/api/teacher/quizzes/" + quizId + "/grade", { studentId, answers });
+    msg.textContent = "Saved.";
+    msg.className = "message ok";
+    await renderExistingResults(quizId);
+  } catch (e) {
+    msg.textContent = "Save failed.";
+    msg.className = "message error";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+  await requireAuth("TEACHER");
+  await populateQuizSelect();
+  await populateStudentSelect();
+
   const quizSelect = document.getElementById("quizSelect");
   quizSelect.addEventListener("change", handleQuizChange);
 
-  if (quizSelect.value) {
-    handleQuizChange();
-  }
+  if (quizSelect.value) await handleQuizChange();
 
-  const saveButton = document.getElementById("saveResultButton");
-  saveButton.addEventListener("click", handleSaveResult);
+  document.getElementById("saveResultButton").addEventListener("click", handleSave);
 });
-

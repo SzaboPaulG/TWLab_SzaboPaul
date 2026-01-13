@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My results</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">ZipGrade+</div>
+      <nav class="sidebar-nav">
+        <a href="./student-dashboard.html">Quizzes</a>
+        <a href="./student-results.html" class="active">My results</a>
+        <a href="./login.html" onclick="logout(); return false;">Logout</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <h1>My results</h1>
+      </header>
+
+      <main>
+        <section class="card">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Quiz</th>
+                  <th>Score</th>
+                  <th>Percentage</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer>ZipGrade+</footer>
+    </div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/studentResults.js"></script>
+</body>
+</html>

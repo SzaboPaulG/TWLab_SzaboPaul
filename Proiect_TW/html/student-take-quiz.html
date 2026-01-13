@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Take quiz</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">ZipGrade+</div>
+      <nav class="sidebar-nav">
+        <a href="./student-dashboard.html">Quizzes</a>
+        <a href="./student-results.html">My results</a>
+        <a href="./login.html" onclick="logout(); return false;">Logout</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <h1 id="title">Take quiz</h1>
+      </header>
+
+      <main>
+        <section class="card">
+          <div id="answersContainer"></div>
+          <div class="actions">
+            <button class="primary" id="submitBtn">Submit</button>
+          </div>
+          <div class="message" id="msg"></div>
+        </section>
+      </main>
+
+      <footer>ZipGrade+</footer>
+    </div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/studentTakeQuiz.js"></script>
+</body>
+</html>

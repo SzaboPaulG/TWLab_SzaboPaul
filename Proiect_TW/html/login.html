@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">ZipGrade+</div>
+      <nav class="sidebar-nav">
+        <a href="./login.html" class="active">Login</a>
+        <a href="./register.html">Register</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header>
+        <h1>Login</h1>
+      </header>
+
+      <main>
+        <section class="card">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="teacher@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••">
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="loginBtn">Login</button>
+          </div>
+
+          <div class="message" id="msg"></div>
+        </section>
+
+        <section class="card card-compact">
+          <div class="page-subtitle">Demo users after seeding:</div>
+          <div class="chip-row">
+            <div class="chip">teacher@example.com / teacher123</div>
+            <div class="chip">student@example.com / student123</div>
+          </div>
+        </section>
+      </main>
+
+      <footer>ZipGrade+</footer>
+    </div>
+  </div>
+
+  <script src="../js/auth.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

@@ -1,19 +1,8 @@
 let resultsChart = null;
 
-function populateResultsQuizSelect() {
-  const select = document.getElementById("quizResultsSelect");
-  const quizzes = loadQuizzes();
-  quizzes.forEach(function (quiz) {
-    const option = document.createElement("option");
-    option.value = quiz.id;
-    option.textContent = quiz.name + " (" + quiz.questionCount + " questions)";
-    select.appendChild(option);
-  });
-
-  const preselectId = getQueryParam("quizId");
-  if (preselectId) {
-    select.value = preselectId;
-  }
+function qp(name) {
+  const p = new URLSearchParams(window.location.search);
+  return p.get(name);
 }
 
 function getScoreClass(percentage) {
@@ -22,124 +11,119 @@ function getScoreClass(percentage) {
   return "score-badge-low";
 }
 
-function handleResultsQuizChange() {
+async function populateSelect() {
   const select = document.getElementById("quizResultsSelect");
+  select.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select a quiz";
+  select.appendChild(placeholder);
+
+  const data = await apiGet("/api/teacher/quizzes");
+  const quizzes = data.quizzes || [];
+  quizzes.forEach(function (q) {
+    const o = document.createElement("option");
+    o.value = q.id;
+    o.textContent = q.title + " (" + q.questionCount + ")";
+    select.appendChild(o);
+  });
+
+  const pre = qp("quizId");
+  if (pre) select.value = pre;
+}
+
+async function renderResults() {
+  const select = document.getElementById("quizResultsSelect");
+  const quizId = select.value;
   const card = document.getElementById("resultsCard");
   const tbody = document.getElementById("resultsTableBody");
   const statsLine = document.getElementById("statsLine");
-  const chartCanvas = document.getElementById("resultsChart");
+  const canvas = document.getElementById("resultsChart");
 
-  const quizId = select.value;
-  const quizzes = loadQuizzes();
-  const quiz = quizzes.find(function (q) {
-    return q.id === quizId;
-  });
+  tbody.innerHTML = "";
+  statsLine.textContent = "";
+  statsLine.className = "message";
 
-  if (!quiz) {
+  if (!quizId) {
     card.style.display = "none";
-    tbody.innerHTML = "";
-    statsLine.textContent = "";
-    statsLine.className = "message";
-    if (resultsChart) {
-      resultsChart.destroy();
-      resultsChart = null;
-    }
+    if (resultsChart) { resultsChart.destroy(); resultsChart = null; }
     return;
   }
 
-  const allResults = loadResults().filter(function (r) {
-    return r.quizId === quizId;
-  });
+  try {
+    const data = await apiGet("/api/teacher/quizzes/" + quizId + "/results");
+    const quiz = data.quiz;
+    const attempts = data.attempts || [];
 
-  tbody.innerHTML = "";
+    card.style.display = "block";
 
-  if (allResults.length === 0) {
+    if (attempts.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 3;
+      td.textContent = "No results for this quiz yet.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      if (resultsChart) { resultsChart.destroy(); resultsChart = null; }
+      return;
+    }
+
+    let total = 0;
+    let best = 0;
+
+    const labels = [];
+    const values = [];
+
+    attempts.slice().reverse().forEach(function (a) {
+      const tr = document.createElement("tr");
+
+      const t1 = document.createElement("td");
+      t1.textContent = a.student.name;
+      tr.appendChild(t1);
+
+      const t2 = document.createElement("td");
+      t2.textContent = a.score + " / " + quiz.questionCount;
+      tr.appendChild(t2);
+
+      const t3 = document.createElement("td");
+      t3.textContent = a.percentage + " %";
+      t3.className = getScoreClass(a.percentage);
+      tr.appendChild(t3);
+
+      tbody.appendChild(tr);
+
+      total += a.percentage;
+      if (a.percentage > best) best = a.percentage;
+      labels.push(a.student.name);
+      values.push(a.percentage);
+    });
+
+    const avg = Math.round(total / attempts.length);
+    statsLine.textContent = "Average: " + avg + "%, best: " + best + "%, students: " + attempts.length;
+    statsLine.className = "message ok";
+
+    if (resultsChart) resultsChart.destroy();
+    resultsChart = new Chart(canvas, {
+      type: "bar",
+      data: { labels, datasets: [{ label: "Percentage", data: values }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  } catch (e) {
+    card.style.display = "block";
     const tr = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 3;
-    td.textContent = "No results for this quiz yet.";
+    td.textContent = "Failed to load results.";
     tr.appendChild(td);
     tbody.appendChild(tr);
-    card.style.display = "block";
-    statsLine.textContent = "";
-    statsLine.className = "message";
-    if (resultsChart) {
-      resultsChart.destroy();
-      resultsChart = null;
-    }
-    return;
+    if (resultsChart) { resultsChart.destroy(); resultsChart = null; }
   }
-
-  let totalPercentage = 0;
-  let maxPercentage = 0;
-
-  const labels = [];
-  const data = [];
-
-  allResults.forEach(function (result) {
-    const tr = document.createElement("tr");
-
-    const nameTd = document.createElement("td");
-    nameTd.textContent = result.studentName;
-    tr.appendChild(nameTd);
-
-    const scoreTd = document.createElement("td");
-    scoreTd.textContent = result.score + " / " + quiz.questionCount;
-    tr.appendChild(scoreTd);
-
-    const percTd = document.createElement("td");
-    percTd.textContent = result.percentage + " %";
-    percTd.className = getScoreClass(result.percentage);
-    tr.appendChild(percTd);
-
-    totalPercentage += result.percentage;
-    if (result.percentage > maxPercentage) {
-      maxPercentage = result.percentage;
-    }
-
-    labels.push(result.studentName);
-    data.push(result.percentage);
-
-    tbody.appendChild(tr);
-  });
-
-  const average = Math.round(totalPercentage / allResults.length);
-
-  statsLine.textContent = "Average: " + average + "%, best: " + maxPercentage + "%, students: " + allResults.length;
-  statsLine.className = "message ok";
-  card.style.display = "block";
-
-  if (resultsChart) {
-    resultsChart.destroy();
-  }
-
-  resultsChart = new Chart(chartCanvas, {
-    type: "bar",
-    data: {
-      labels: labels,
-      datasets: [{
-        label: "Percentage",
-        data: data
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        y: {
-          beginAtZero: true,
-          max: 100
-        }
-      }
-    }
-  });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  populateResultsQuizSelect();
+document.addEventListener("DOMContentLoaded", async function () {
+  await requireAuth("TEACHER");
+  await populateSelect();
   const select = document.getElementById("quizResultsSelect");
-  if (select.value) {
-    handleResultsQuizChange();
-  }
-  select.addEventListener("change", handleResultsQuizChange);
+  select.addEventListener("change", renderResults);
+  if (select.value) await renderResults();
 });

@@ -17,6 +17,7 @@
         <a href="./create-quiz.html"><span class="sidebar-nav-icon">➕</span> Create quiz</a>
         <a href="./upload-results.html" class="active"><span class="sidebar-nav-icon">✅</span> Upload results</a>
         <a href="./results.html"><span class="sidebar-nav-icon">📊</span> Results</a>
+              <a href="./login.html" onclick="logout(); return false;">Logout</a>
       </nav>
     </aside>
 
@@ -43,8 +44,10 @@
           <h3 class="card-title">Student answers</h3>
 
           <div class="form-group">
-            <label for="studentName">Student name</label>
-            <input type="text" id="studentName">
+            <label for="studentSelect">Student</label>
+            <select id="studentSelect">
+              <option value="">Select a student</option>
+            </select>
           </div>
 
           <div id="studentAnswersContainer"></div>
@@ -77,6 +80,7 @@
     </div>
   </div>
 
+  <script src="../js/auth.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/uploadResults.js"></script>
 </body>

@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+
+  quizzes      Quiz[]   @relation("TeacherQuizzes")
+  attempts     Attempt[]
+}
+
+model Quiz {
+  id            Int      @id @default(autoincrement())
+  title         String
+  questionCount Int
+  answerKey     String
+  createdAt     DateTime @default(now())
+
+  teacherId     Int
+  teacher       User     @relation("TeacherQuizzes", fields: [teacherId], references: [id])
+
+  attempts      Attempt[]
+}
+
+model Attempt {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+
+  quizId     Int
+  quiz       Quiz     @relation(fields: [quizId], references: [id])
+
+  studentId  Int
+  student    User     @relation(fields: [studentId], references: [id])
+
+  answers    String
+  score      Int
+  percentage Int
+
+  @@index([quizId])
+  @@index([studentId])
+}

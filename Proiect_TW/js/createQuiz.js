@@ -7,9 +7,7 @@ function renderAnswerKeyInputs() {
 
   container.innerHTML = "";
 
-  if (isNaN(count) || count <= 0) {
-    return;
-  }
+  if (isNaN(count) || count <= 0) return;
 
   for (let i = 0; i < count; i++) {
     const row = document.createElement("div");
@@ -22,7 +20,6 @@ function renderAnswerKeyInputs() {
 
     const group = document.createElement("div");
     group.className = "bubble-group";
-    group.dataset.index = String(i);
 
     answerOptions.forEach(function (opt, idx) {
       const input = document.createElement("input");
@@ -30,9 +27,7 @@ function renderAnswerKeyInputs() {
       input.name = "key-" + i;
       input.id = "key-" + i + "-" + opt;
       input.value = opt;
-      if (idx === 0) {
-        input.checked = true;
-      }
+      if (idx === 0) input.checked = true;
 
       const bubble = document.createElement("label");
       bubble.className = "bubble-option";
@@ -48,67 +43,64 @@ function renderAnswerKeyInputs() {
   }
 }
 
-function handleSaveQuiz() {
+async function handleSaveQuiz() {
   const nameInput = document.getElementById("quizName");
   const countInput = document.getElementById("questionCount");
   const container = document.getElementById("answerKeyContainer");
   const message = document.getElementById("quizMessage");
 
-  const name = nameInput.value.trim();
-  const count = parseInt(countInput.value, 10);
+  const title = nameInput.value.trim();
+  const questionCount = parseInt(countInput.value, 10);
 
-  if (!name) {
+  message.textContent = "";
+  message.className = "message";
+
+  if (!title) {
     message.textContent = "Quiz name is required.";
     message.className = "message error";
     return;
   }
 
-  if (isNaN(count) || count <= 0) {
+  if (isNaN(questionCount) || questionCount <= 0) {
     message.textContent = "Number of questions must be a positive number.";
     message.className = "message error";
     return;
   }
 
   const groups = container.querySelectorAll(".bubble-group");
-  if (groups.length !== count) {
-    message.textContent = "Answer is not complete.";
+  if (groups.length !== questionCount) {
+    message.textContent = "Answer key is not complete.";
     message.className = "message error";
     return;
   }
 
   const answerKey = [];
   for (let i = 0; i < groups.length; i++) {
-    const group = groups[i];
-    const checked = group.querySelector('input[type="radio"]:checked');
-    if (!checked || !answerOptions.includes(checked.value)) {
-      message.textContent = "Invalid answer";
+    const checked = groups[i].querySelector('input[type="radio"]:checked');
+    if (!checked) {
+      message.textContent = "Answer key is not complete.";
       message.className = "message error";
       return;
     }
     answerKey.push(checked.value);
   }
 
-  const quiz = {
-    id: generateId("quiz"),
-    name: name,
-    questionCount: count,
-    answerKey: answerKey
-  };
-
-  addQuiz(quiz);
-
-  message.textContent = "Quiz saved successfully.";
-  message.className = "message ok";
-  nameInput.value = "";
-  countInput.value = 5;
-  renderAnswerKeyInputs();
+  try {
+    await apiPost("/api/teacher/quizzes", { title, questionCount, answerKey });
+    message.textContent = "Quiz saved.";
+    message.className = "message ok";
+    nameInput.value = "";
+    countInput.value = 5;
+    renderAnswerKeyInputs();
+  } catch (e) {
+    message.textContent = "Save failed.";
+    message.className = "message error";
+  }
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
+  await requireAuth("TEACHER");
   renderAnswerKeyInputs();
-  const countInput = document.getElementById("questionCount");
-  const saveButton = document.getElementById("saveQuizButton");
-
-  countInput.addEventListener("change", renderAnswerKeyInputs);
-  saveButton.addEventListener("click", handleSaveQuiz);
+  document.getElementById("questionCount").addEventListener("change", renderAnswerKeyInputs);
+  document.getElementById("saveQuizButton").addEventListener("click", handleSaveQuiz);
 });
